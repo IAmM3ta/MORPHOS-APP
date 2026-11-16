@@ -261,7 +261,7 @@ These are not this app. Do not push this tree onto them.
 | --- | --- |
 | [IAmM3ta/MORPHOS-APP](https://github.com/IAmM3ta/MORPHOS-APP) | This instrument. |
 | [IAmM3ta/morphogen](https://github.com/IAmM3ta/morphogen) | Previous home of the same instrument. v0.1.0 and the draft `morphos-v2` PR still live there. |
-| [IAmM3ta/MORPHOS](https://github.com/IAmM3ta/MORPHOS) | IMAGE_8 generative compression codec. Unrelated history. |
+| [IAmM3ta/IMAGE_N-codec](https://github.com/IAmM3ta/IMAGE_N-codec) | IMAGE_N generative compression codec (IMAGE_8 is the historical version name). Unrelated history; formerly published as `IAmM3ta/MORPHOS`. |
 | [IAmM3ta/MORPH-OS](https://github.com/IAmM3ta/MORPH-OS) | A separate semantic-codec sketch. |
 
 ---
