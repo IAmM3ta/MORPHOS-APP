@@ -5,7 +5,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { MORPHOS_BOOT_SCRIPT } from "@/lib/morphogen/boot-audio";
 
-const APP_NAME = "Morphogen";
+const APP_NAME = "Morphos";
 
 export const Route = createRootRoute({
   head: () => ({

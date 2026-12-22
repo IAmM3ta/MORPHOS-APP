@@ -2,6 +2,10 @@
 
 ## Unreleased (main — pending Grok republish)
 
+### Live first visit
+- First visit matches morphos.grok.me: Living F `0.045`, k `0.060`, Dv `0.40` in Morpho, Console open after Enter
+- Browser tab title is Morphos
+
 ### Reset and recover
 - Corrupt or partial `morphogen-v15` saved state is coerced back to playable factory values, so a bad blob cannot black the field or crash the HUD
 - WebGL context loss rebuilds the field when the GPU restores the canvas

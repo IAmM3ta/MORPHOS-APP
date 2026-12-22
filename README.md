@@ -27,7 +27,7 @@ Nothing on the glass is labeled with theory names. Credits and the long explanat
 ## Play
 
 1. Open [morphos.grok.me](https://morphos.grok.me) and tap **Enter**. That unlocks audio and asks for motion. After Enter, the chips read audio unlocked or failed, and motion on or denied.
-2. The menu stays hidden. Along the top, when the chrome is up: **View**, **Reset**, **Rec**, **Loop**, **Play**, **Full**, **Wall**.
+2. After Enter the Console is open, below the top bar: **View**, **Reset**, **Rec**, **Loop**, **Play**, **Full**, **Wall**.
 3. Touch the field. The first tap voices it. Slide up and the pitch rises. Slide down and it falls. A drag, not a tap, plants new growth.
 4. Add a second finger for a fifth, a third for the octave. The three move together.
 5. **Loop** writes an eight-step bass bar in the key, then the bar plays itself. **Play** starts or pauses it. Dots along the bottom show which steps are filled.
@@ -81,7 +81,7 @@ Outer billiards is optional. The table is a regular n-gon. The centre holds. Out
 
 ## The field
 
-Factory rest is **Living** in the **Abyss** palette: feed `0.029`, kill `0.057`, Du `1`, Dv `0.5`. This Laplacian needs diffusion on that scale and a timestep at or below 1. Older, smaller coefficients grew hollow rings and never connected. A stored bubble chemistry is reseeded onto Living.
+Factory rest is **Living** in the **Morpho** palette: feed `0.045`, kill `0.060`, Du `1`, Dv `0.40`. After Enter the Console is open. Returning visitors keep the settings already stored under `morphogen-v15`.
 
 The field card follows the [VisualPDE parameter layout](https://visualpde.com/user-guide/advanced-options#parameters).
 

@@ -742,7 +742,7 @@ export function MorphogenApp() {
     }
 
     runtime.started = true;
-    patch({ started: true, panelOpen: false, uiHidden: true });
+    patch({ started: true, panelOpen: true, uiHidden: false });
     const sensePromise = requestSensorPermission();
     const granted = await sensePromise;
     audio?.resume();
@@ -1079,7 +1079,7 @@ export function MorphogenApp() {
       {started && !uiHidden && (
         <header
           data-ui
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-center px-16 pt-hud-t sm:justify-between sm:px-4"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-center px-16 pt-hud-t sm:justify-between sm:pr-4 sm:pl-28"
         >
           <div className="pointer-events-none max-w-[calc(100%-8.5rem)] rounded-md bg-bg-elevated px-2 py-1 shadow-[var(--shadow-border),0_8px_24px_rgba(0,0,0,0.45)]">
             <p className="flex items-center gap-1.5 text-lg text-fg">
