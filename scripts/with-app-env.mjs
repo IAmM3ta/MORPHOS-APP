@@ -60,9 +60,14 @@ export function readAppEnv(root) {
   }
 }
 
-/** File values under the process environment: an explicit override wins. */
+/**
+ * File values under the process environment: an explicit override wins.
+ * A standalone clone has no `.grok/app-env.json`; default auth off so a Vercel
+ * build does not require the Grok sign-in broker. Grok workspaces still ship
+ * the file, and a deployer can set `VITE_AUTH_ENABLED=true`.
+ */
 export function mergeAppEnv(appEnv, processEnv) {
-  return { ...appEnv, ...processEnv };
+  return { VITE_AUTH_ENABLED: "false", ...appEnv, ...processEnv };
 }
 
 /**

@@ -5,7 +5,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { MORPHOS_BOOT_SCRIPT } from "@/lib/morphogen/boot-audio";
 
-const APP_NAME = "Morphogen";
+const APP_NAME = "Morphos";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -26,11 +26,8 @@ export const Route = createRootRoute({
       },
     ],
     links: [
-      { rel: "canonical", href: "https://morphos.grok.me/" },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

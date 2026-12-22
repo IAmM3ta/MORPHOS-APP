@@ -1,7 +1,7 @@
 import { encode, QrCodeDataType } from "uqr";
 import type { Artist, Origin } from "./origin";
 
-export const CANONICAL_ORIGIN = "https://morphos.grok.me";
+export const CANONICAL_ORIGIN = "";
 
 /** Compact payload that a glyph plate / camera can restore. */
 export type Glyph = {
@@ -98,14 +98,10 @@ export function decodeGlyphToken(raw: string): Glyph | null {
   return null;
 }
 
-/** Live grok.me host so a phone camera opens THIS instrument. Canonical name is morphos.grok.me. */
+/** Share links stay on the host that rendered the plate, including Vercel and custom domains. */
 export function publicOrigin() {
   if (typeof window === "undefined") return CANONICAL_ORIGIN;
-  const host = window.location.hostname;
-  if (host.endsWith(".grok.me") || host === "localhost" || host === "127.0.0.1") {
-    return window.location.origin;
-  }
-  return CANONICAL_ORIGIN;
+  return window.location.origin;
 }
 
 export function glyphShareUrl(token: string) {

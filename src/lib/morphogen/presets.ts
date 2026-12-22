@@ -35,18 +35,18 @@ export const PALETTES: Palette[] = [
     stops: [
       [0.012, 0.025, 0.07],
       [0.02, 0.26, 0.42],
-      [0.12, 0.78, 0.88],
-      [0.62, 0.96, 0.95],
+      [0.08, 0.55, 0.68],
+      [0.28, 0.72, 0.74],
     ],
   },
   {
     id: "porcelain",
     name: "Porcelain",
     stops: [
-      [0.82, 0.8, 0.74],
-      [0.55, 0.5, 0.44],
-      [0.22, 0.18, 0.15],
-      [0.06, 0.05, 0.04],
+      [0.04, 0.035, 0.03],
+      [0.22, 0.16, 0.12],
+      [0.42, 0.28, 0.2],
+      [0.16, 0.1, 0.08],
     ],
   },
   {
@@ -95,19 +95,19 @@ export const PALETTES: Palette[] = [
     stops: [
       [0.012, 0.018, 0.03],
       [0.0, 0.1, 0.26],
-      [0.0, 0.45, 0.98],
-      [0.78, 0.93, 1.0],
+      [0.0, 0.38, 0.82],
+      [0.35, 0.62, 0.78],
     ],
   },
 ];
 
 export const PRESETS: SimPreset[] = [
-  { id: "living", name: "Living", blurb: "Fine mazes. The phone tunes them.", feed: 0.029, kill: 0.057, du: 1, dv: 0.5, paletteId: "abyss" },
+  { id: "living", name: "Living", blurb: "A maze that keeps moving.", feed: 0.045, kill: 0.06, du: 1, dv: 0.4, paletteId: "morpho" },
   { id: "solitons", name: "Solitons", blurb: "Quiet stable spots", feed: 0.0353, kill: 0.0653, du: 1, dv: 0.5, paletteId: "spore" },
   { id: "pulsing", name: "Pulsing", blurb: "Breathing spots", feed: 0.025, kill: 0.06, du: 0.86, dv: 0.43, paletteId: "spore" },
   { id: "holes", name: "Holes", blurb: "Perforated sheet", feed: 0.039, kill: 0.058, du: 1, dv: 0.5, paletteId: "abyss" },
-  { id: "mazes", name: "Mazes", blurb: "Labyrinth walls", feed: 0.029, kill: 0.057, du: 1, dv: 0.5, paletteId: "porcelain" },
-  { id: "fingerprint", name: "Fingerprint", blurb: "Ridge fields", feed: 0.026, kill: 0.061, du: 1, dv: 0.5, paletteId: "porcelain" },
+  { id: "mazes", name: "Mazes", blurb: "Labyrinth walls that still advance.", feed: 0.033, kill: 0.055, du: 1, dv: 0.48, paletteId: "abyss" },
+  { id: "fingerprint", name: "Fingerprint", blurb: "Ridge fields", feed: 0.026, kill: 0.061, du: 1, dv: 0.5, paletteId: "morpho" },
   { id: "spirals", name: "Spirals", blurb: "Rotating arms", feed: 0.018, kill: 0.051, du: 1, dv: 0.5, paletteId: "ember" },
   { id: "worms", name: "Worms", blurb: "Wandering filaments", feed: 0.046, kill: 0.063, du: 1, dv: 0.5, paletteId: "chlorophyll" },
   { id: "scale", name: "Scale", blurb: "Morpho ridges", feed: 0.046, kill: 0.063, du: 1, dv: 0.5, paletteId: "morpho" },
@@ -196,14 +196,14 @@ export const DEFAULT_PARAMS: SimParams = {
   du: DEFAULT_PRESET.du,
   dv: DEFAULT_PRESET.dv,
   speed: 1,
-  brushSize: 0.032,
+  brushSize: 0.05,
   brushStrength: 1,
   imageMix: 0.35,
   imageMode: "inoculate",
   paletteId: DEFAULT_PRESET.paletteId,
-  glow: 1.45,
-  vignette: 0.16,
-  steps: 22,
+  glow: 1.2,
+  vignette: 0.22,
+  steps: 36,
 };
 
 export const MAX_BRUSHES = 8;

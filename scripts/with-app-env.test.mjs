@@ -60,7 +60,12 @@ test("an explicit process-env override wins over the file", () => {
 });
 
 test("the template ships auth off", () => {
-  assert.deepEqual(readAppEnv(projectRoot()), { VITE_AUTH_ENABLED: "false" });
+  const shipped = readAppEnv(projectRoot());
+  if (Object.keys(shipped).length === 0) {
+    assert.equal(mergeAppEnv(shipped, {}).VITE_AUTH_ENABLED, "false");
+    return;
+  }
+  assert.deepEqual(shipped, { VITE_AUTH_ENABLED: "false" });
 });
 
 test("vite loadEnv resolves the wrapped value", () => {

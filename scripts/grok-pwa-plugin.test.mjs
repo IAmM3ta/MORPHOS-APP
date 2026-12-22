@@ -290,7 +290,9 @@ test("published VITE_PUBLIC_HOSTNAME wins over request Host for og:image", () =>
 
 test("vercel Host without a public hostname emits no og:image", () => {
   const prev = process.env.VITE_PUBLIC_HOSTNAME;
+  const prevProject = process.env.GROK_PROJECT_ID;
   delete process.env.VITE_PUBLIC_HOSTNAME;
+  process.env.GROK_PROJECT_ID = "proj-rack";
   try {
     const out = injectGrokPwaHead("<html><head><title>RACK</title></head></html>", {
       host: "01a020b6-803a-71a2-bb47-e2bec57eb9a2-662k8x1l1-xai-org.vercel.app",
@@ -301,6 +303,8 @@ test("vercel Host without a public hostname emits no og:image", () => {
   } finally {
     if (prev === undefined) delete process.env.VITE_PUBLIC_HOSTNAME;
     else process.env.VITE_PUBLIC_HOSTNAME = prev;
+    if (prevProject === undefined) delete process.env.GROK_PROJECT_ID;
+    else process.env.GROK_PROJECT_ID = prevProject;
   }
 });
 
@@ -469,7 +473,7 @@ test("rejects hosts that are not plain slugs", () => {
 
 test("renders install page markup", () => {
   const html = renderInstallPage("wild-race.grok.me", "/?install=1&platform=ios", {});
-  assert.match(html, /Add Wild Race to your/);
+  assert.match(html, /Add MORPHOS to your/);
   assert.match(html, /\/__grok\/install\/styles\.css/);
   assert.match(html, /href="\/"/);
   assert.equal(html.includes("{{APP_NAME}}"), false);
@@ -482,7 +486,7 @@ test("escapes host-derived values in the install page", () => {
 });
 
 test("renders the manifest with the per-app name", () => {
-  const manifest = JSON.parse(renderWebManifest("wild-race.grok.me", {}));
+  const manifest = JSON.parse(renderWebManifest("wild-race.grok.me", { title: "Wild Race" }));
   assert.equal(manifest.name, "Wild Race");
   assert.equal(manifest.short_name, "Wild Race");
   assert.equal(manifest.icons[0].src, "/__grok/icon-180.png");
@@ -524,5 +528,70 @@ test("vite plugin bakes og identity as a virtual module", () => {
   const plugin = readFileSync(join(TEMPLATE_ROOT, "scripts/grok-pwa-plugin.mjs"), "utf8");
   assert.match(plugin, /virtual:grok-og-identity/);
   assert.match(plugin, /snapshotOgIdentity/);
+});
+
+test("standalone Vercel HTML has Morphos chrome and no grok references", () => {
+  const prevVercel = process.env.VERCEL;
+  const prevHost = process.env.VITE_PUBLIC_HOSTNAME;
+  const prevProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  process.env.VERCEL = "1";
+  process.env.VERCEL_PROJECT_PRODUCTION_URL = "morphos.example.vercel.app";
+  delete process.env.VITE_PUBLIC_HOSTNAME;
+  try {
+    const out = injectGrokPwaHead("<html><head><title>Morphogen</title></head></html>", {
+      host: "morphos.example.vercel.app",
+      site: {
+        title: "MORPHOS",
+        description: "Living Field — a reaction-diffusion audiovisual instrument.",
+        type: "x:game",
+        card: "custom",
+      },
+    });
+    assert.match(out, /rel="canonical" href="https:\/\/morphos\.example\.vercel\.app\/"/);
+    assert.match(out, /href="\/manifest\.webmanifest"/);
+    assert.match(out, /href="\/apple-touch-icon\.png"/);
+    assert.match(out, /property="og:image" content="https:\/\/morphos\.example\.vercel\.app\/og\.jpg"/);
+    assert.doesNotMatch(out, /grok\.me/);
+    assert.doesNotMatch(out, /__grok/);
+    assert.doesNotMatch(out, /grok-app-builder/);
+    assert.doesNotMatch(out, /grok-project-id/);
+    assert.doesNotMatch(out, /grok:app_id/);
+  } finally {
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+    if (prevHost === undefined) delete process.env.VITE_PUBLIC_HOSTNAME;
+    else process.env.VITE_PUBLIC_HOSTNAME = prevHost;
+    if (prevProd === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProd;
+  }
+});
+
+test("standalone manifest is named MORPHOS and uses local icons", () => {
+  const manifest = JSON.parse(
+    renderWebManifest("morphos.example.vercel.app", { title: "MORPHOS" }),
+  );
+  assert.equal(manifest.name, "MORPHOS");
+  assert.equal(manifest.icons[0].src, "/icon-192.png");
+  assert.equal(
+    manifest.icons.some((icon) => String(icon.src).includes("grok")),
+    false,
+  );
+});
+
+test("standalone install page has no Grok branding", () => {
+  const html = renderInstallPage("morphos.example.vercel.app", "/?install=1&platform=ios");
+  assert.match(html, /Add MORPHOS to your/);
+  assert.doesNotMatch(html, /grok/i);
+  assert.doesNotMatch(html, /Powered by/);
+});
+
+test("grok.me hosts still receive platform chrome", () => {
+  const out = injectGrokPwaHead("<html><head><title>Morphogen</title></head></html>", {
+    host: "morphos.grok.me",
+    site: { title: "MORPHOS", card: "custom" },
+  });
+  assert.match(out, /href="\/__grok\/manifest.webmanifest"/);
+  assert.match(out, /grok-app-builder\/extensions\.js/);
+  assert.match(out, /https:\/\/morphos\.grok\.me\/og\.jpg/);
 });
 

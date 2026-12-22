@@ -27,7 +27,7 @@ Nothing on the glass is labeled with theory names. Credits and the long explanat
 ## Play
 
 1. Open [morphos.grok.me](https://morphos.grok.me) and tap **Enter**. That unlocks audio and asks for motion. After Enter, the chips read audio unlocked or failed, and motion on or denied.
-2. The menu stays hidden. Along the top, when the chrome is up: **View**, **Reset**, **Rec**, **Loop**, **Play**, **Full**, **Wall**.
+2. After Enter the Console is open, below the top bar: **View**, **Reset**, **Rec**, **Loop**, **Play**, **Full**, **Wall**.
 3. Touch the field. The first tap voices it. Slide up and the pitch rises. Slide down and it falls. A drag, not a tap, plants new growth.
 4. Add a second finger for a fifth, a third for the octave. The three move together.
 5. **Loop** writes an eight-step bass bar in the key, then the bar plays itself. **Play** starts or pauses it. Dots along the bottom show which steps are filled.
@@ -81,7 +81,7 @@ Outer billiards is optional. The table is a regular n-gon. The centre holds. Out
 
 ## The field
 
-Factory rest is **Living** in the **Abyss** palette: feed `0.029`, kill `0.057`, Du `1`, Dv `0.5`. This Laplacian needs diffusion on that scale and a timestep at or below 1. Older, smaller coefficients grew hollow rings and never connected. A stored bubble chemistry is reseeded onto Living.
+Factory rest is **Living** in the **Morpho** palette: feed `0.045`, kill `0.060`, Du `1`, Dv `0.40`. After Enter the Console is open. Returning visitors keep the settings already stored under `morphogen-v15`.
 
 The field card follows the [VisualPDE parameter layout](https://visualpde.com/user-guide/advanced-options#parameters).
 
@@ -186,6 +186,12 @@ npm run lint
 ```
 
 `DATABASE_URL` is optional. Without it, migrate skips and the PGLite fallback migrates itself. Auth is off unless the deployer turns it on. The instrument does not require an account.
+
+### Vercel
+
+This repo can also be built as a standalone site, separate from [morphos.grok.me](https://morphos.grok.me). Import the GitHub repo on Vercel and keep the defaults: install with `npm install`, build with `npm run build`. No environment variables and no database are required. `db:migrate` runs at the end of the build and skips when `DATABASE_URL` is unset.
+
+On a Vercel host the page head, share tags, PWA manifest, icons, and install page use the Morphos name and the deployment URL. Set `PUBLIC_SITE_URL` only if you want to pin a canonical origin before Vercel’s production URL is enough. After a custom domain is attached, `VERCEL_PROJECT_PRODUCTION_URL` follows that domain, so the canonical and Open Graph URLs update without a code change. Leave `VITE_AUTH_ENABLED` unset or `false`. The Grok builder publish path is unchanged: [docs/GROK-APP-BUILDER-REPUBLISH.md](docs/GROK-APP-BUILDER-REPUBLISH.md).
 
 ---
 
