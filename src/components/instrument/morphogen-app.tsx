@@ -1061,7 +1061,10 @@ export function MorphogenApp() {
       )}
 
       {started && !hunting && !uiHidden && (
-        <div data-ui className="pointer-events-auto absolute top-hud-t left-3 z-50">
+        <div
+          data-ui
+          className="pointer-events-auto absolute top-hud-t left-[max(0.75rem,env(safe-area-inset-left))] z-50"
+        >
           <Button
             variant="ghost"
             size="sm"
@@ -1079,15 +1082,15 @@ export function MorphogenApp() {
       {started && !uiHidden && (
         <header
           data-ui
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-center px-16 pt-hud-t sm:justify-between sm:pr-4 sm:pl-28"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-center px-[max(0.75rem,env(safe-area-inset-left))] pt-[calc(var(--spacing-hud-t)+2.85rem)] pr-[max(0.75rem,env(safe-area-inset-right))] sm:justify-between sm:pt-hud-t sm:pr-4 sm:pl-28"
         >
-          <div className="pointer-events-none max-w-[calc(100%-8.5rem)] rounded-md bg-bg-elevated px-2 py-1 shadow-[var(--shadow-border),0_8px_24px_rgba(0,0,0,0.45)]">
+          <div className="pointer-events-none w-full max-w-none rounded-md bg-bg-elevated px-2 py-1 shadow-[var(--shadow-border),0_8px_24px_rgba(0,0,0,0.45)] sm:w-auto sm:max-w-[calc(100%-8.5rem)]">
             <p className="flex items-center gap-1.5 text-lg text-fg">
-              <MorphoMark className="size-5" />
-              <Wordmark variant="hud" />
+              <MorphoMark className="size-5 shrink-0" />
+              <Wordmark variant="hud" className="whitespace-nowrap" />
             </p>
             <LivingField className="mt-0.5 text-[9px]" />
-            <p className="font-mono text-[10px] tracking-[0.12em] tabular-nums text-muted">
+            <p className="font-mono text-[10px] tracking-[0.12em] tabular-nums text-muted max-sm:tracking-[0.04em]">
               F {safeFixed(params.feed, 4)} · k {safeFixed(params.kill, 4)} · E {safeFixed(energy, 2)}
               {` · ${formatKeyMode(keyId, modeId)}`}
               {` · ${waveformById(waveform).tag}`}
@@ -1162,7 +1165,7 @@ export function MorphogenApp() {
               {isFs ? <Minimize2 /> : <Maximize2 />}
             </Button>
           </div>
-          <div className="pointer-events-auto absolute top-hud-t right-3 z-40 flex gap-1 sm:hidden">
+          <div className="pointer-events-auto absolute top-hud-t right-[max(0.75rem,env(safe-area-inset-right))] z-40 flex gap-1 sm:hidden">
             <Button
               variant="ghost"
               size="icon-sm"
