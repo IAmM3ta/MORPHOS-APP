@@ -4,6 +4,8 @@
 
 **Repo of record:** [IAmM3ta/MORPHOS-APP](https://github.com/IAmM3ta/MORPHOS-APP) · branch `main`
 
+Live `morphos.grok.me` can lag this tree until the builder republishes. Compare the served `morphogen-app-*.js` Living preset with `src/lib/morphogen/presets.ts` before calling a publish current.
+
 ---
 
 ## Preconditions (before you open the builder)

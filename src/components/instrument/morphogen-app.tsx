@@ -30,6 +30,8 @@ import { extractPaletteFromImage } from "@/lib/morphogen/extract-palette";
 import { PRESETS, MAX_BRUSHES, pickSimMaxSide, waveformById, DEFAULT_WAVEFORM, type Brush } from "@/lib/morphogen/presets";
 import { runtime } from "@/lib/morphogen/runtime";
 import { artistFromState, audioFromState, isFactoryInstrument, useInstrument } from "@/lib/morphogen/store";
+import { consumeQueuedEnter, markMorphosHydrated } from "@/lib/morphogen/boot-audio";
+import { safeFixed } from "@/lib/morphogen/persist-sanitize";
 import { SessionRecorder, downloadBlob } from "@/lib/morphogen/recorder";
 import { headingToKey, formatKeyMode } from "@/lib/morphogen/theory";
 import { glassToWorld } from "@/lib/morphogen/space";
@@ -762,6 +764,11 @@ export function MorphogenApp() {
   }, [patch]);
 
   useEffect(() => {
+    markMorphosHydrated();
+    if (!started && consumeQueuedEnter()) void enter();
+  }, [started, enter]);
+
+  useEffect(() => {
     if (!webAr) return;
     huntAfter.current = true;
     if (!started) void enter();
@@ -1081,7 +1088,7 @@ export function MorphogenApp() {
             </p>
             <LivingField className="mt-0.5 text-[9px]" />
             <p className="font-mono text-[10px] tracking-[0.12em] tabular-nums text-muted">
-              F {params.feed.toFixed(4)} · k {params.kill.toFixed(4)} · E {energy.toFixed(2)}
+              F {safeFixed(params.feed, 4)} · k {safeFixed(params.kill, 4)} · E {safeFixed(energy, 2)}
               {` · ${formatKeyMode(keyId, modeId)}`}
               {` · ${waveformById(waveform).tag}`}
               {lockCount > 0 ? ` · DRONE ${lockCount}` : ""}

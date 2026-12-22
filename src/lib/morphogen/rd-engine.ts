@@ -145,17 +145,17 @@ const EMPTY: Brush = {
 
 export class RDEngine {
   readonly canvas: HTMLCanvasElement;
-  private gl: GL;
-  private simA: Target;
-  private simB: Target;
-  private statsTarget: Target;
-  private simProg: Program;
-  private seedProg: Program;
-  private displayProg: Program;
-  private statsProg: Program;
-  private quad: WebGLBuffer;
+  private gl!: GL;
+  private simA!: Target;
+  private simB!: Target;
+  private statsTarget!: Target;
+  private simProg!: Program;
+  private seedProg!: Program;
+  private displayProg!: Program;
+  private statsProg!: Program;
+  private quad!: WebGLBuffer;
   private imageTex: WebGLTexture | null = null;
-  private dummyTex: WebGLTexture;
+  private dummyTex!: WebGLTexture;
   private locks: Target[] = [];
   private lockPalettes: Palette[] = [];
   private lockStart = 0;
@@ -171,21 +171,42 @@ export class RDEngine {
   private trailData = new Float32Array(MAX_BRUSHES * 4);
   private history: Target[] = [];
   private readonly historyMax = 8;
-  simW: number;
-  simH: number;
+  simW!: number;
+  simH!: number;
   private maxSide: number;
-  private texInternal: number;
-  private texFormat: number;
-  private texType: number;
-  private texFilter: number;
+  private texInternal!: number;
+  private texFormat!: number;
+  private texType!: number;
+  private texFilter!: number;
   private raf = 0;
   private lastT = 0;
   private seedSeen = -1;
   private scatterSeen = -1;
   private statsEvery = 0;
-  private pixels: Uint8Array;
+  private pixels!: Uint8Array;
   private destroyed = false;
   private running = false;
+  private wantRunning = false;
+  private contextLost = false;
+  private onContextLost = (event: Event) => {
+    event.preventDefault();
+    this.contextLost = true;
+    this.stop();
+  };
+  private onContextRestored = () => {
+    if (this.destroyed) return;
+    this.contextLost = false;
+    try {
+      this.initGl();
+      this.seedSeen = -1;
+      this.history = [];
+      this.lockCount = 0;
+      this.lockStart = 0;
+      if (this.wantRunning) this.start();
+    } catch {
+      /* restored context can still fail; the glass stays dark until reload */
+    }
+  };
   private acc = 0;
   private slow = 0;
   private frames = 0;
@@ -195,6 +216,13 @@ export class RDEngine {
     this.canvas = canvas;
     this.maxSide = maxSide;
     canvas.style.touchAction = "none";
+    canvas.addEventListener("webglcontextlost", this.onContextLost);
+    canvas.addEventListener("webglcontextrestored", this.onContextRestored);
+    this.initGl();
+  }
+
+  private initGl() {
+    const canvas = this.canvas;
     const gl = canvas.getContext("webgl2", {
       alpha: false,
       antialias: false,
@@ -226,7 +254,7 @@ export class RDEngine {
 
     const cssW = canvas.clientWidth || window.innerWidth || 512;
     const cssH = canvas.clientHeight || window.innerHeight || 512;
-    const dim = chooseSim(cssW, cssH, maxSide);
+    const dim = chooseSim(cssW, cssH, this.maxSide);
     this.simW = dim.w;
     this.simH = dim.h;
     this.simA = makeTarget(gl, dim.w, dim.h, this.texInternal, this.texFormat, this.texType, this.texFilter);
@@ -236,6 +264,7 @@ export class RDEngine {
     this.locks = [0, 1, 2, 3].map(() =>
       makeTarget(gl, dim.w, dim.h, this.texInternal, this.texFormat, this.texType, this.texFilter),
     );
+    this.imageTex = null;
 
     this.simProg = makeProgram(gl, SIM_FRAG, SIM_UNIFORMS);
     this.seedProg = makeProgram(gl, SEED_FRAG, ["uResolution", "uTime", "uHasImage", "uImage", "uImageMix"]);
@@ -261,7 +290,8 @@ export class RDEngine {
   }
 
   start() {
-    if (this.running || this.destroyed) return;
+    this.wantRunning = true;
+    if (this.running || this.destroyed || this.contextLost) return;
     this.running = true;
     this.seed(true);
     this.lastT = performance.now();
@@ -286,8 +316,12 @@ export class RDEngine {
   }
 
   destroy() {
+    this.wantRunning = false;
     this.stop();
     this.destroyed = true;
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
+    if (this.contextLost) return;
     const gl = this.gl;
     gl.deleteBuffer(this.quad);
     gl.deleteProgram(this.simProg.prog);
@@ -535,6 +569,7 @@ export class RDEngine {
   }
 
   private frame(dt: number, time: number) {
+    if (this.contextLost) return;
     this.frames++;
     if (this.frames > 90) {
       if (dt > 0.028) this.slow += 1;
@@ -669,7 +704,7 @@ export class RDEngine {
     this.lockImpulse *= Math.exp(-3.2 * dt);
 
     this.statsEvery++;
-    if (this.statsEvery % 15 === 0) this.readStats();
+    if (this.frames === 1 || this.statsEvery % 15 === 0) this.readStats();
     try {
       this.onFrame?.(dt, runtime.stats);
     } catch {
