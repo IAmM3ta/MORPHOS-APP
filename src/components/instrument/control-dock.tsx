@@ -30,6 +30,7 @@ import { PALETTES, PRESETS, WAVEFORMS, waveformById, type ImageMode, type SimPar
 import type { LoopClip } from "@/lib/morphogen/loops";
 import { MIDI_MAP, TD_CALLBACKS } from "@/lib/morphogen/td-script";
 import { useInstrument, type ImageSlot } from "@/lib/morphogen/store";
+import { safeFixed } from "@/lib/morphogen/persist-sanitize";
 import { runtime } from "@/lib/morphogen/runtime";
 import { maybeCheckpoint } from "@/lib/morphogen/history";
 import { formatKeyMode } from "@/lib/morphogen/theory";
@@ -358,7 +359,7 @@ export function ControlDock({
   };
 
   if (!panelOpen) {
-    const fmt4 = (n: number) => n.toFixed(4);
+    const fmt4 = (n: number) => safeFixed(n, 4);
     const soundLabel = `${waveformById(waveform).name} · ${formatKeyMode(keyId, modeId)} · ${Math.round(pitchMinHz)}–${Math.round(pitchMaxHz)} Hz`;
     return (
       <div
@@ -639,7 +640,7 @@ export function ControlDock({
     <aside
       data-ui
       className={cn(
-        "pointer-events-auto relative z-50 flex h-[min(68dvh,32rem)] w-full flex-col overflow-hidden rounded-xl sm:absolute sm:right-3 sm:top-hud-t sm:bottom-3 sm:h-auto sm:max-h-[calc(100dvh-var(--spacing-hud-t)-1.25rem)] sm:w-80",
+        "pointer-events-auto relative z-50 flex h-[min(68dvh,32rem)] w-full flex-col overflow-hidden rounded-xl sm:absolute sm:right-3 sm:top-hud-panel sm:bottom-3 sm:h-auto sm:max-h-[calc(100dvh-var(--spacing-hud-panel)-1.25rem)] sm:w-80",
         DOCK_PANEL,
       )}
     >
@@ -936,9 +937,9 @@ function FieldTab({
   onDownloadShot: (id: string) => void;
 }) {
   const [term, setTerm] = useState<PdeTerm>(null);
-  const fmt4 = (n: number) => n.toFixed(4);
-  const fmt3 = (n: number) => n.toFixed(3);
-  const fmt2 = (n: number) => n.toFixed(2);
+  const fmt4 = (n: number) => safeFixed(n, 4);
+  const fmt3 = (n: number) => safeFixed(n, 3);
+  const fmt2 = (n: number) => safeFixed(n, 2);
 
   return (
     <div className="flex flex-col gap-5">
@@ -1035,7 +1036,7 @@ function FieldTab({
             >
               <span className="block text-xs font-medium">{p.name}</span>
               <span className={cn("block text-xs", presetId === p.id ? "text-bg/70" : "text-faint")}>
-                F {p.feed.toFixed(3)} · k {p.kill.toFixed(3)}
+                F {safeFixed(p.feed, 3)} · k {safeFixed(p.kill, 3)}
               </span>
             </button>
           ))}

@@ -9,6 +9,7 @@ import { packEdition, pressImage, type PressMode } from "@/lib/morphogen/press";
 import { detectGlyphInBlob, encodeGlyphToken, glyphShareUrl, originToGlyph, renderSticker } from "@/lib/morphogen/glyph";
 import { renderSleeve } from "@/lib/morphogen/release";
 import { downloadBlob } from "@/lib/morphogen/recorder";
+import { safeFixed } from "@/lib/morphogen/persist-sanitize";
 
 export type FieldShot = {
   id: string;
@@ -174,7 +175,7 @@ export function FieldLibrary({
                 <button type="button" className="min-w-0 flex-1 truncate text-left text-xs text-fg" onClick={() => loadPatch(p.id)}>
                   {p.name}
                   <span className="mt-0.5 block text-faint">
-                    F {p.params.feed.toFixed(3)} · k {p.params.kill.toFixed(3)}
+                    F {safeFixed(p.params.feed, 3)} · k {safeFixed(p.params.kill, 3)}
                   </span>
                 </button>
                 <button type="button" className="text-muted hover:text-fg" onClick={() => deletePatch(p.id)} aria-label={`Delete ${p.name}`}>

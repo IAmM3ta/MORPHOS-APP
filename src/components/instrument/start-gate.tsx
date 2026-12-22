@@ -36,7 +36,7 @@ export function StartGate({
           </p>
         )}
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button size="lg" onClick={onEnter} className="min-h-12 px-8 tracking-[0.14em] uppercase">
+          <Button size="lg" data-enter="" onClick={onEnter} className="min-h-12 px-8 tracking-[0.14em] uppercase">
             {edition ? "Remix" : "Enter"}
           </Button>
           {onHunt && (

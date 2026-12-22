@@ -2,6 +2,13 @@
 
 ## Unreleased (main — pending Grok republish)
 
+### Reset and recover
+- Corrupt or partial `morphogen-v15` saved state is coerced back to playable factory values, so a bad blob cannot black the field or crash the HUD
+- WebGL context loss rebuilds the field when the GPU restores the canvas
+- Enter tapped before hydration still starts the instrument
+- Console sits below the desktop control bar so Default, Pause, and the title stay reachable
+- Energy readout updates on the first field frame instead of waiting for the first stats tick
+
 ### Opaque dock (M-24)
 - Solid elevated dock panels; Play · Plant · Freeze · **Stage · Sync** on chrome with MEMETiC one-liners
 - Hum · Hands · Field remain chips; Hum lock line locked
