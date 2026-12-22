@@ -13,6 +13,7 @@ import { glassToPlane, islandPeriod, nearestDegree, tableRot } from "./billiards
 import { MAX_LOOPS, pickAudioRecorderMime, type LoopClip } from "./loops";
 import { configurePanner, glassToWorld, placePanner, poseInstrumentListener } from "./space";
 import { advanceGroove, bassRegister, createGroove, grooveHasNotes, type Groove, type GrooveNote } from "./groove";
+import { takeBootAudioContext } from "./boot-audio";
 
 /**
  * Sounding contacts: local hands (touch/hover plays, M-06) plus any remote
@@ -243,8 +244,13 @@ export class AudioEngine {
       this.resumePromise = null;
     }
     if (!this.ctx) {
-      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new Ctx({ latencyHint: "interactive" });
+      const booted = takeBootAudioContext();
+      if (booted && booted.state !== "closed") {
+        this.ctx = booted;
+      } else {
+        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        this.ctx = new Ctx({ latencyHint: "interactive" });
+      }
       this.buildGraph();
       this.hookContext();
     }

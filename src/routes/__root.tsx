@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
+import { MORPHOS_BOOT_SCRIPT } from "@/lib/morphogen/boot-audio";
 
 const APP_NAME = "Morphogen";
 
@@ -41,6 +42,7 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body className="bg-bg text-fg">
+        <script dangerouslySetInnerHTML={{ __html: MORPHOS_BOOT_SCRIPT }} />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />

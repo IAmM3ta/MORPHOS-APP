@@ -19,6 +19,7 @@ import type { Artist } from "./origin";
 import type { Glyph } from "./glyph";
 import { rememberGlyph } from "./glyph";
 import type { Track } from "./release";
+import { sanitizePersistedInstrument } from "./persist-sanitize";
 
 export type ImageSlot = {
   id: string;
@@ -376,6 +377,15 @@ export const useInstrument = create<InstrumentState>()(
     }),
     {
       name: "morphogen-v15",
+      merge: (persisted, current) => {
+        const clean = sanitizePersistedInstrument(persisted);
+        return {
+          ...current,
+          ...clean,
+          patches: clean.patches,
+          tracks: clean.tracks as Track[],
+        };
+      },
       partialize: (s) => ({
         params: s.params,
         presetId: s.presetId,
@@ -409,6 +419,25 @@ export const useInstrument = create<InstrumentState>()(
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        const clean = sanitizePersistedInstrument(state);
+        state.params = clean.params;
+        state.presetId = clean.presetId;
+        state.waveform = clean.waveform;
+        state.keyId = clean.keyId;
+        state.modeId = clean.modeId;
+        state.compassKey = clean.compassKey;
+        state.pitchMinHz = clean.pitchMinHz;
+        state.pitchMaxHz = clean.pitchMaxHz;
+        state.vibratoRate = clean.vibratoRate;
+        state.vibratoDepth = clean.vibratoDepth;
+        state.orbitRate = clean.orbitRate;
+        state.listen = clean.listen;
+        state.volume = clean.volume;
+        state.tdUrl = clean.tdUrl;
+        state.tdGrid = clean.tdGrid;
+        state.gyroOn = clean.gyroOn;
+        state.audioOn = clean.audioOn;
+        state.patches = clean.patches;
         const factoryRest = state.keyId === "C" && state.modeId === "ionian";
         const oldWindow = isLegacyPitchWindow(state.pitchMinHz, state.pitchMaxHz);
         if (oldWindow) {
