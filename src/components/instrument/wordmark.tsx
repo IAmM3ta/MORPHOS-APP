@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export const APP_NAME = "MORPHOS";
 export const APP_TAGLINE = "Living Field";
-export const APP_HOST = "morphos.grok.me";
+export const APP_HOST = "";
 
 const WORD = "MORPHOS";
 

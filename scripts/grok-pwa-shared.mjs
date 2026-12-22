@@ -7,8 +7,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const DEFAULT_APP_NAME = "Grok App";
+export const STANDALONE_APP_NAME = "MORPHOS";
 export const OG_SERVICE_URL_DEFAULT = "https://og.grok.me";
 export const OG_SITE_REL_PATH = "src/lib/og/site.json";
+export const GROK_MANIFEST_HREF = "/__grok/manifest.webmanifest";
+export const GROK_APPLE_ICON_HREF = "/__grok/icon-180.png";
+export const STANDALONE_MANIFEST_HREF = "/manifest.webmanifest";
+export const STANDALONE_APPLE_ICON_HREF = "/apple-touch-icon.png";
 
 const SHARE_META_KEYS = new Set([
   "og:title",
@@ -91,29 +96,116 @@ function isVercelSystemHost(host) {
   );
 }
 
-/** Hostname suitable for absolute og:image URLs. Preview guests (X-Forwarded-Host) are allowed. */
-export function publicAppHost(hostHeader) {
-  const host = String(hostHeader ?? "")
+function normalizeHost(hostHeader) {
+  return String(hostHeader ?? "")
     .split(",")[0]
     .trim()
     .split(":")[0]
     .toLowerCase();
+}
+
+export function hostnameFromEnvValue(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  try {
+    const url = raw.includes("://") ? new URL(raw) : new URL(`https://${raw}`);
+    return url.hostname.toLowerCase();
+  } catch {
+    return normalizeHost(raw.split("/")[0] ?? "");
+  }
+}
+
+export function isGrokFacingHost(hostHeader) {
+  const host = normalizeHost(hostHeader);
+  return (
+    host === "grok.me" ||
+    host.endsWith(".grok.me") ||
+    host === "grok-sandbox.com" ||
+    host.endsWith(".grok-sandbox.com")
+  );
+}
+
+/**
+ * Grok builder / grok.me deploys keep platform chrome. Standalone hosts
+ * (Vercel, custom domains, local preview) must not emit grok.me branding.
+ */
+export function isGrokPlatformContext(hostHeader) {
+  if (readGrokProjectId()) return true;
+  if (String(process.env?.GROK_PROJECT_ID ?? "").trim()) return true;
+  if (isGrokFacingHost(process.env?.VITE_PUBLIC_HOSTNAME)) return true;
+  if (isGrokFacingHost(hostHeader)) return true;
+  return false;
+}
+
+export function isStandalonePublicSite(hostHeader) {
+  if (isGrokPlatformContext(hostHeader)) return false;
+  const host = normalizeHost(hostHeader);
+  if (!host) return Boolean(process.env?.VERCEL);
+  return true;
+}
+
+export function pwaAssetHrefs(hostHeader) {
+  if (isStandalonePublicSite(hostHeader)) {
+    return {
+      manifest: STANDALONE_MANIFEST_HREF,
+      appleIcon: STANDALONE_APPLE_ICON_HREF,
+    };
+  }
+  return { manifest: GROK_MANIFEST_HREF, appleIcon: GROK_APPLE_ICON_HREF };
+}
+
+/** Hostname suitable for absolute og:image URLs. Preview guests (X-Forwarded-Host) are allowed. */
+export function publicAppHost(hostHeader, { allowVercel = false } = {}) {
+  const host = normalizeHost(hostHeader);
   if (!host || !/^[a-z0-9.-]+$/.test(host) || !host.includes(".")) return "";
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return "";
-  if (isVercelSystemHost(host)) return "";
+  if (!allowVercel && isVercelSystemHost(host)) return "";
   return host;
 }
 
 /**
- * Published apps always use `VITE_PUBLIC_HOSTNAME` (the grok.me host the
- * deployer injects). Live preview has no such env, so fall back to the
- * request host / X-Forwarded-Host. Never prefer request Host on a published
- * app — Envoy rewrites it to `*.vercel.app`.
+ * Published Grok apps always use `VITE_PUBLIC_HOSTNAME` (the grok.me host the
+ * deployer injects). Standalone Vercel uses PUBLIC_SITE_URL or the Vercel
+ * production URL so a custom domain can land later without a code edit.
+ * Never prefer request Host on a published Grok app — Envoy rewrites it to
+ * `*.vercel.app`.
  */
 export function resolvePublicHost(hostHeader) {
+  const standalone = isStandalonePublicSite(hostHeader);
   return (
-    publicAppHost(process.env?.VITE_PUBLIC_HOSTNAME) || publicAppHost(hostHeader)
+    publicAppHost(process.env?.VITE_PUBLIC_HOSTNAME, { allowVercel: standalone }) ||
+    publicAppHost(hostnameFromEnvValue(process.env?.PUBLIC_SITE_URL), {
+      allowVercel: standalone,
+    }) ||
+    (standalone
+      ? hostnameFromEnvValue(process.env?.VERCEL_PROJECT_PRODUCTION_URL) ||
+        hostnameFromEnvValue(process.env?.VERCEL_URL) ||
+        publicAppHost(hostHeader, { allowVercel: true })
+      : publicAppHost(hostHeader))
   );
+}
+
+export function resolvePublicOrigin(hostHeader) {
+  const publicHost = resolvePublicHost(hostHeader);
+  if (publicHost) return `https://${publicHost}`;
+  const raw = String(hostHeader ?? "")
+    .split(",")[0]
+    .trim();
+  if (!raw) return "";
+  const hostname = raw.split(":")[0]?.toLowerCase() ?? "";
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return `http://${raw}`;
+  }
+  return "";
+}
+
+export function resolveAppName(hostHeader, site = {}, cwd = process.cwd()) {
+  const fromArg = String(site?.title ?? "").trim();
+  if (fromArg) return fromArg;
+  const fromDisk = String(readOgSite(cwd).title ?? "").trim();
+  if (fromDisk) return fromDisk;
+  if (isStandalonePublicSite(hostHeader)) return STANDALONE_APP_NAME;
+  return appNameFromHost(hostHeader);
 }
 
 export function isInstallQuery(url) {
@@ -151,14 +243,28 @@ export function stripInstallParams(url) {
   return rest ? `${path}?${rest}` : path;
 }
 
-export function renderInstallPageHtml(template, { host, url } = {}) {
+export function renderInstallPageHtml(template, { host, url, site, cwd } = {}) {
   return String(template)
-    .replaceAll("{{APP_NAME}}", escapeHtml(appNameFromHost(host)))
+    .replaceAll("{{APP_NAME}}", escapeHtml(resolveAppName(host, site, cwd)))
     .replaceAll("{{APP_URL}}", escapeHtml(stripInstallParams(url)));
 }
 
-export function renderWebManifest(hostHeader) {
-  const name = appNameFromHost(hostHeader);
+export function renderWebManifest(hostHeader, site, cwd = process.cwd()) {
+  const name = resolveAppName(hostHeader, site ?? {}, cwd);
+  const standalone = isStandalonePublicSite(hostHeader);
+  const icons = standalone
+    ? [
+        { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: STANDALONE_APPLE_ICON_HREF, sizes: "180x180", type: "image/png" },
+      ]
+    : [
+        {
+          src: GROK_APPLE_ICON_HREF,
+          sizes: "180x180",
+          type: "image/png",
+        },
+      ];
   return JSON.stringify(
     {
       name,
@@ -169,25 +275,20 @@ export function renderWebManifest(hostHeader) {
       display: "standalone",
       background_color: "#000000",
       theme_color: "#000000",
-      icons: [
-        {
-          src: "/__grok/icon-180.png",
-          sizes: "180x180",
-          type: "image/png",
-        },
-      ],
+      icons,
     },
     null,
     2,
   );
 }
 
-export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
+export function grokPwaHeadTags(appName = DEFAULT_APP_NAME, hostHeader = "") {
+  const hrefs = pwaAssetHrefs(hostHeader);
   return [
     // Standalone display comes from the manifest ("display": "standalone");
     // the legacy *-web-app-capable metas it replaces are deliberately absent.
-    ["manifest", '<link rel="manifest" href="/__grok/manifest.webmanifest">'],
-    ["apple-touch-icon", '<link rel="apple-touch-icon" href="/__grok/icon-180.png">'],
+    ["manifest", `<link rel="manifest" href="${hrefs.manifest}">`],
+    ["apple-touch-icon", `<link rel="apple-touch-icon" href="${hrefs.appleIcon}">`],
     [
       "apple-mobile-web-app-title",
       `<meta name="apple-mobile-web-app-title" content="${escapeHtml(appName)}">`,
@@ -207,7 +308,8 @@ export function readGrokProjectId() {
   return String(fromProcess ?? "").trim();
 }
 
-export function readGrokExtensionsEnabled() {
+export function readGrokExtensionsEnabled(hostHeader = "") {
+  if (isStandalonePublicSite(hostHeader)) return false;
   const fromProcess = typeof process !== "undefined" ? process.env?.VITE_GROK_EXTENSIONS : "";
   return String(fromProcess ?? "").trim() !== "0";
 }
@@ -348,6 +450,8 @@ export function grokOgHeadTags({
 } = {}) {
   const title = resolveOgTitle(site, appName, host, documentTitle);
   const publicHost = resolvePublicHost(host);
+  const origin = resolvePublicOrigin(host);
+  const standalone = isStandalonePublicSite(host);
   const tags = [
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta property="og:title" content="${escapeHtml(title)}">`,
@@ -359,14 +463,22 @@ export function grokOgHeadTags({
   if (String(site.type ?? "").toLowerCase() === "x:game") {
     tags.push(`<meta property="og:type" content="x:game">`);
   }
+  if (origin) {
+    tags.push(`<meta property="og:url" content="${escapeHtml(`${origin}/`)}">`);
+  }
   if (publicHost) {
     const asset = resolveOgCardAsset(site, cwd);
     const custom = Boolean(asset);
-    let image = custom
-      ? `https://${publicHost}${asset.startsWith("/") ? asset : `/${asset}`}`
-      : `${ogServiceUrl()}/v1/card.png?host=${encodeURIComponent(publicHost)}&title=${encodeURIComponent(title)}`;
-    const color = !custom ? placeholderCardColor(site) : "";
-    if (color) image += `&color=${encodeURIComponent(color)}`;
+    let image = "";
+    if (custom) {
+      image = `https://${publicHost}${asset.startsWith("/") ? asset : `/${asset}`}`;
+    } else if (!standalone) {
+      image = `${ogServiceUrl()}/v1/card.png?host=${encodeURIComponent(publicHost)}&title=${encodeURIComponent(title)}`;
+      const color = placeholderCardColor(site);
+      if (color) image += `&color=${encodeURIComponent(color)}`;
+    } else {
+      image = `https://${publicHost}/og.jpg`;
+    }
     tags.push(`<meta property="og:image" content="${escapeHtml(image)}">`);
     tags.push(`<meta property="og:image:width" content="1200">`);
     tags.push(`<meta property="og:image:height" content="630">`);
@@ -423,7 +535,11 @@ export function normalizeHeadContext(ctx = {}) {
     ctx.site !== undefined ? ctx.site : snapshotOgIdentity(cwd).site,
     cwd,
   );
-  const appName = resolveOgTitle(site, ctx.appName ?? DEFAULT_APP_NAME, ctx.host ?? "");
+  const appName = resolveOgTitle(
+    site,
+    ctx.appName ?? (isStandalonePublicSite(ctx.host ?? "") ? STANDALONE_APP_NAME : DEFAULT_APP_NAME),
+    ctx.host ?? "",
+  );
   return {
     appName,
     projectId: ctx.projectId ?? readGrokProjectId(),
@@ -446,12 +562,34 @@ export function injectGrokPwaHead(html, ctx = {}) {
     documentTitle,
   );
   let next = stripShareMetaTags(html);
-  if (!readGrokExtensionsEnabled()) next = stripGrokExtensionsScript(next);
+  const standalone = isStandalonePublicSite(host);
+  const hrefs = pwaAssetHrefs(host);
+  if (standalone) {
+    next = stripGrokExtensionsScript(next);
+    next = next.replace(/<meta\b[^>]*\bname\s*=\s*["']grok-project-id["'][^>]*>/gi, "");
+    next = next.replace(/<meta\b[^>]*\bproperty\s*=\s*["']grok:app_id["'][^>]*>/gi, "");
+    next = next.replaceAll(GROK_MANIFEST_HREF, hrefs.manifest);
+    next = next.replaceAll("/__grok/manifest.json", hrefs.manifest);
+    next = next.replaceAll(GROK_APPLE_ICON_HREF, hrefs.appleIcon);
+    next = next.replace(
+      /<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>/gi,
+      "",
+    );
+  }
+  if (!readGrokExtensionsEnabled(host)) next = stripGrokExtensionsScript(next);
 
-  const missing = grokPwaHeadTags(appName)
+  const origin = resolvePublicOrigin(host);
+  if (origin && !next.includes('rel="canonical"') && !next.includes("rel='canonical'")) {
+    next = insertBeforeHeadClose(
+      next,
+      `<link rel="canonical" href="${escapeHtml(`${origin}/`)}">`,
+    );
+  }
+
+  const missing = grokPwaHeadTags(appName, host)
     .filter(([key]) => {
-      if (key === "manifest") return !next.includes('href="/__grok/manifest.webmanifest"');
-      if (key === "apple-touch-icon") return !next.includes('href="/__grok/icon-180.png"');
+      if (key === "manifest") return !next.includes(`href="${hrefs.manifest}"`);
+      if (key === "apple-touch-icon") return !next.includes(`href="${hrefs.appleIcon}"`);
       return !next.includes(`name="${key}"`);
     })
     .map(([, tag]) => tag);
@@ -461,12 +599,13 @@ export function injectGrokPwaHead(html, ctx = {}) {
     grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
   );
 
-  if (readGrokExtensionsEnabled() && !next.includes("/grok-app-builder/extensions.js")) {
+  if (!standalone && readGrokExtensionsEnabled(host) && !next.includes("/grok-app-builder/extensions.js")) {
     missing.push(...grokExtensionsHeadTags(projectId));
-  } else if (projectId && !next.includes('name="grok-project-id"')) {
+  } else if (!standalone && projectId && !next.includes('name="grok-project-id"')) {
     missing.push(`<meta name="grok-project-id" content="${escapeHtml(projectId)}">`);
   }
   if (
+    !standalone &&
     projectId &&
     !next.includes('property="grok:app_id"') &&
     !next.includes("property='grok:app_id'")

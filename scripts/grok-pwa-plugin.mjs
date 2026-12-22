@@ -13,6 +13,7 @@ import {
   injectGrokPwaHead,
   isDocumentPath,
   isInstallQuery,
+  isStandalonePublicSite,
   renderInstallPageHtml,
   renderWebManifest,
   snapshotOgIdentity,
@@ -21,6 +22,10 @@ import {
 export const GROK_OG_IDENTITY_ID = "virtual:grok-og-identity";
 
 const INSTALL_PAGE_PATH = join(dirname(fileURLToPath(import.meta.url)), "install-page.html");
+const STANDALONE_INSTALL_PAGE_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "install-page-standalone.html",
+);
 
 function requestHost(req) {
   const forwarded = req.headers["x-forwarded-host"];
@@ -29,7 +34,10 @@ function requestHost(req) {
 }
 
 export function renderInstallPage(hostHeader, url = "/") {
-  const template = readFileSync(INSTALL_PAGE_PATH, "utf8");
+  const templatePath = isStandalonePublicSite(hostHeader)
+    ? STANDALONE_INSTALL_PAGE_PATH
+    : INSTALL_PAGE_PATH;
+  const template = readFileSync(templatePath, "utf8");
   return renderInstallPageHtml(template, { host: hostHeader, url });
 }
 
@@ -52,7 +60,12 @@ function serveGrokPwa(middlewares) {
       return;
     }
 
-    if (pathOnly === "/__grok/manifest.webmanifest" || pathOnly === "/__grok/manifest.json") {
+    if (
+      pathOnly === "/__grok/manifest.webmanifest" ||
+      pathOnly === "/__grok/manifest.json" ||
+      pathOnly === "/manifest.webmanifest" ||
+      pathOnly === "/manifest.json"
+    ) {
       const body = Buffer.from(renderWebManifest(requestHost(req)), "utf8");
       res.statusCode = 200;
       res.setHeader("content-type", "application/manifest+json; charset=utf-8");
@@ -167,7 +180,7 @@ export function grokPwaPlugin() {
     },
     transformIndexHtml(html) {
       return injectGrokPwaHead(html, {
-        host: process.env.VITE_PUBLIC_HOSTNAME ?? "",
+        host: process.env.VITE_PUBLIC_HOSTNAME ?? process.env.PUBLIC_SITE_URL ?? "",
         cwd: root,
       });
     },

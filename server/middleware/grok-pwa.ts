@@ -15,12 +15,14 @@
  *   runtime hook's return value, and `render:html` does not exist in Nitro v3.
  */
 import installPageTemplate from "../../scripts/install-page.html?raw";
+import standaloneInstallPageTemplate from "../../scripts/install-page-standalone.html?raw";
 import { grokOgIdentity } from "virtual:grok-og-identity";
 import {
   acceptsHtml,
   createHeadInjector,
   isDocumentPath,
   isInstallQuery,
+  isStandalonePublicSite,
   renderInstallPageHtml,
   renderWebManifest,
 } from "../../scripts/grok-pwa-shared.mjs";
@@ -70,8 +72,13 @@ export default async function grokPwaMiddleware(
   const path = event.url.pathname;
   const urlWithQuery = path + event.url.search;
 
-  if (path === "/__grok/manifest.webmanifest" || path === "/__grok/manifest.json") {
-    return new Response(renderWebManifest(requestHost(event)), {
+  if (
+    path === "/__grok/manifest.webmanifest" ||
+    path === "/__grok/manifest.json" ||
+    path === "/manifest.webmanifest" ||
+    path === "/manifest.json"
+  ) {
+    return new Response(renderWebManifest(requestHost(event), grokOgIdentity.site), {
       headers: {
         "content-type": "application/manifest+json; charset=utf-8",
         "cache-control": "no-cache",
@@ -84,10 +91,15 @@ export default async function grokPwaMiddleware(
     isDocumentPath(path) &&
     acceptsHtml(event.req.headers.get("accept"))
   ) {
-    const html = renderInstallPageHtml(installPageTemplate, {
-      host: requestHost(event),
-      url: urlWithQuery,
-    });
+    const host = requestHost(event);
+    const html = renderInstallPageHtml(
+      isStandalonePublicSite(host) ? standaloneInstallPageTemplate : installPageTemplate,
+      {
+        host,
+        url: urlWithQuery,
+        site: grokOgIdentity.site,
+      },
+    );
     return new Response(html, {
       headers: {
         "content-type": "text/html; charset=utf-8",

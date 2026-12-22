@@ -187,6 +187,12 @@ npm run lint
 
 `DATABASE_URL` is optional. Without it, migrate skips and the PGLite fallback migrates itself. Auth is off unless the deployer turns it on. The instrument does not require an account.
 
+### Vercel
+
+This repo can also be built as a standalone site, separate from [morphos.grok.me](https://morphos.grok.me). Import the GitHub repo on Vercel and keep the defaults: install with `npm install`, build with `npm run build`. No environment variables and no database are required. `db:migrate` runs at the end of the build and skips when `DATABASE_URL` is unset.
+
+On a Vercel host the page head, share tags, PWA manifest, icons, and install page use the Morphos name and the deployment URL. Set `PUBLIC_SITE_URL` only if you want to pin a canonical origin before Vercel’s production URL is enough. After a custom domain is attached, `VERCEL_PROJECT_PRODUCTION_URL` follows that domain, so the canonical and Open Graph URLs update without a code change. Leave `VITE_AUTH_ENABLED` unset or `false`. The Grok builder publish path is unchanged: [docs/GROK-APP-BUILDER-REPUBLISH.md](docs/GROK-APP-BUILDER-REPUBLISH.md).
+
 ---
 
 ## Layout

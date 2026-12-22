@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" class="device-desktop">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07080a" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="{{APP_NAME}}" />
+    <title>Add {{APP_NAME}} to your Home Screen</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      html, body { margin: 0; min-height: 100%; background: #07080a; color: #e8eef2; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .page { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem 1.5rem; box-sizing: border-box; }
+      main { max-width: 28rem; margin: 0 auto; }
+      h1 { font-family: Syne, sans-serif; font-weight: 500; font-size: 1.6rem; line-height: 1.2; margin: 0 0 1rem; }
+      p { color: #9aa8b2; line-height: 1.5; }
+      ol { padding-left: 1.2rem; color: #c5d0d6; }
+      a { color: #8fe8dc; }
+    </style>
+    <script>
+      (function () {
+        var ua = navigator.userAgent || "";
+        var touch = navigator.maxTouchPoints || 0;
+        var isiPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+        var isiPhone = /iPhone|iPod/.test(ua);
+        var isIOS = isiPhone || isiPad;
+        var isAndroid = /Android/i.test(ua);
+        var type = "desktop";
+        if (isiPhone || (isAndroid && /Mobile/i.test(ua))) type = "phone";
+        else if (isiPad || (isAndroid && !/Mobile/i.test(ua))) type = "tablet";
+        document.documentElement.className = "device-" + type;
+        document.documentElement.dataset.ios = isIOS ? "1" : "0";
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <main>
+        <h1>Add {{APP_NAME}} to your Home Screen</h1>
+        <p>Living Field. Install it so a sticker or a saved field opens as the instrument.</p>
+        <ol>
+          <li>Open this page in Safari on iPhone or iPad.</li>
+          <li>Tap Share, then Add to Home Screen.</li>
+        </ol>
+        <p><a href="{{APP_URL}}">Open {{APP_NAME}}</a></p>
+      </main>
+    </div>
+  </body>
+</html>
